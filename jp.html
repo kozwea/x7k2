@@ -102,7 +102,7 @@ async function toggleNews(btn, keyword) {
   if (newsCache[keyword]) { box.innerHTML = newsCache[keyword]; return; }
   box.innerHTML = '<div class="news">載入新聞中...</div>';
   try {
-    const rssUrl = 'https://www.bing.com/news/search?q=' + encodeURIComponent(keyword) + '&format=rss';
+    const rssUrl = 'https://www.bing.com/news/search?q=' + encodeURIComponent(keyword) + '&format=rss&cc=JP&setlang=ja';
     let text;
     try { text = await fetchViaProxy(rssUrl); }
     catch (e) { text = await fetchViaProxy(rssUrl); }
