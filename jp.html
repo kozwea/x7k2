@@ -35,6 +35,7 @@ footer{text-align:center;color:#80868b;font-size:13px;padding:20px}
 <script>
 const PAGE_URL = 'https://trends.google.com/trending?geo=JP&hl=ja';
 const PROXIES = [
+  u => 'https://proxy.cors.dev/' + u,
   u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
   u => 'https://cors.eu.org/' + u,
   u => 'https://api.allorigins.win/get?url=' + encodeURIComponent(u),
