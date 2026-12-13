@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google 日本搜尋熱搜</title>
+<style>
+body{font-family:"Microsoft JhengHei",system-ui,sans-serif;background:#f8f9fa;margin:0;color:#202124}
+header{background:#fff;padding:12px 16px;text-align:center;border-bottom:1px solid #dadce0;position:sticky;top:0;z-index:1}
+h1{margin:0 0 6px;font-size:22px}h1 span:nth-child(1){color:#4285f4}h1 span:nth-child(2){color:#ea4335}h1 span:nth-child(3){color:#fbbc05}h1 span:nth-child(4){color:#4285f4}h1 span:nth-child(5){color:#34a853}h1 span:nth-child(6){color:#ea4335}
+.sub{color:#5f6368;margin:0 0 8px;font-size:13px}
+button{padding:8px 20px;border:0;border-radius:20px;background:#1a73e8;color:#fff;font-size:15px;cursor:pointer}
+button:disabled{background:#9aa0a6}
+#refresh{padding:6px 18px;font-size:14px}
+main{max-width:760px;margin:20px auto;padding:0 16px 20px}
+.card{background:#fff;border:1px solid #dadce0;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start}
+.rank{font-size:28px;font-weight:bold;color:#4285f4;min-width:44px;text-align:center}
+.card.top .rank{color:#ea4335}
+.photo{width:80px;height:80px;object-fit:cover;border-radius:8px;background:#e8f0fe;flex:none}
+.body{flex:1}.kw{font-size:20px;font-weight:bold;color:#202124;text-decoration:none}.kw:hover{color:#1a73e8;text-decoration:underline}
+.traffic{color:#5f6368;font-size:13px;margin:4px 0 8px}
+.related{color:#3c4043;font-size:14px}.related a{color:#3c4043}
+.newsbtn{margin-top:10px;padding:5px 14px;font-size:13px;background:#e8f0fe;color:#1a73e8}
+.newslist{margin-top:8px}
+.news{display:block;color:#3c4043;text-decoration:none;font-size:14px;padding:6px 0;border-top:1px solid #f1f3f4}
+.news span{color:#80868b;font-size:12px;margin-left:8px}
+#status{text-align:center;color:#5f6368;padding:30px}
+.pager{text-align:center;padding:10px 0 30px}
+.pager button{margin:0 4px;background:#fff;color:#1a73e8;border:1px solid #dadce0}
+.pager button.cur{background:#1a73e8;color:#fff}
+footer{text-align:center;color:#80868b;font-size:13px;padding:20px}
+</style></head><body>
+<header><h1><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span> 日本搜尋熱搜</h1>
+<div class="sub" id="updated">資料來源：Google Trends 日本熱搜</div>
+<button id="refresh">重新整理</button></header>
+<main><div id="status">載入中...</div><div id="list"></div><div class="pager" id="pager"></div></main>
+<footer>點擊關鍵字開啟 Google 搜尋 · 每頁 25 名 · 每 10 分鐘自動更新</footer>
+<script>
+const PAGE_URL = 'https://trends.google.com/trending?geo=JP&hl=ja';
+const PROXIES = [
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  u => 'https://cors.eu.org/' + u,
+  u => 'https://corsproxy.org/?' + encodeURIComponent(u),
+];
+const PER_PAGE = 25;
+let items = [{"title": "ネクステージ 破産", "traffic": 50000, "related": []}, {"title": "zeebra", "traffic": 50000, "related": ["ジブラ", "ジブラ 息子 逮捕", "ジブラ 息子", "横井 錬", "ラッパー zeebra", "ジブラ息子", "ジブラ 次男", "zeebra 逮捕", "ジブラの息子"]}, {"title": "セルビア", "traffic": 20000, "related": ["セルビア爆発事故", "セルビア 爆発", "ベオグラード"]}, {"title": "山田 二 千 華", "traffic": 10000, "related": ["山田二千華"]}, {"title": "柊ツルギ", "traffic": 10000, "related": []}, {"title": "宮川 花子", "traffic": 20000, "related": ["芸人", "宮川大助・花子", "ダイスケ花子", "小澤征悦", "矢部 浩之", "宮川大助 病気", "宮川花子 現在", "サンドウィッチマン", "宮川大輔花子", "宮川 大助", "大輔花子", "宮川大助花子 現在", "漫才"]}, {"title": "グランプリファイナル女子フリー", "traffic": 50000, "related": ["エキシビション", "島田真央", "浅田真央", "中井亜美", "イグナトワ", "島田麻央 コーチ", "グランプリファイナル 女子", "千葉百音 ブーイング なぜ", "千葉百音ブーイングなぜ", "表彰台独占", "グランプリファイナル", "千葉百音", "グランプリファイナル エキシビション", "フィギアスケート女子", "フィギュアスケート", "グランプリファイナル 2026 結果", "坂本花織", "グランプリ ファイナル 2026", "フィギュアスケート 速報", "紀平梨花", "gpファイナル", "島田麻央 浅田真央", "羽生結弦", "中井亜美 コーチ", "ワリエワ", "冬季オリンピック", "グランプリファイナル女子", "フィギュアスケート女子 歴代最高得点", "フィギアスケート", "千葉百音 コーチ", "松岡修造", "なかいあみ", "浅田真央 最高得点", "女子フィギュア", "アイススケート", "女子フィギュア 歴代最高得点", "島田麻央 中井亜美", "島田まお", "千葉 百 音 中国 ブーイング", "中井亜美 かわいい", "フィギュアグランプリファイナル"]}, {"title": "サカナクション ドーム ツアー", "traffic": 10000, "related": []}, {"title": "マラガ 対 バルセロナ", "traffic": 10000, "related": ["マラガcf 対 fcバルセロナ", "fcバルセロナ", "カリム・アデイェミ", "ラ・リーガ", "バルセロナ", "フェルミン・ロペス", "バルサ"]}, {"title": "金曜 ロード ショー 薬屋 の ひとりごと", "traffic": 5000, "related": ["薬屋 の ひとりごと 金曜 ロード ショー"]}, {"title": "日向坂", "traffic": 10000, "related": ["櫻坂46", "櫻坂"]}, {"title": "ブレイキングダウン22", "traffic": 10000, "related": ["ブレイキングダウン", "ブレイキング ダウン 22 結果", "breakingdown22", "ブレイキングダウン 結果"]}, {"title": "川上麻衣子", "traffic": 5000, "related": []}, {"title": "パドック", "traffic": 10000, "related": ["中山 競馬 場 パドック", "中山競馬場 パドック"]}, {"title": "セリア エジプト", "traffic": 2000, "related": []}, {"title": "保育所", "traffic": 10000, "related": []}, {"title": "安住 紳一郎", "traffic": 10000, "related": ["パンチ くん 飼育 員", "パンチ くん 亡くなっ た 死因", "平原綾香", "パンチザモンキー", "パンチ 君", "パンチくん 飼育員", "市川市動植物園 パンチくん"]}, {"title": "ダークマター", "traffic": 10000, "related": []}, {"title": "マンc 対 チェルシー", "traffic": 5000, "related": ["チェルシー", "マンチェスターシティ"]}, {"title": "銀行", "traffic": 2000, "related": []}, {"title": "リヴァプール 対 リーズ u", "traffic": 10000, "related": ["リヴァプール", "リバプール"]}, {"title": "アベンジャーズ/ドゥームズデイ", "traffic": 10000, "related": ["ドゥームズデイ ハッピー くじ", "アベンジャーズ"]}, {"title": "松本典子", "traffic": 5000, "related": []}, {"title": "森英恵", "traffic": 5000, "related": []}, {"title": "ふつうの軽音部", "traffic": 2000, "related": ["ふつうの軽音部 アニメ"]}, {"title": "阪神競馬場 馬場", "traffic": 5000, "related": ["阪神ジュベナイルフィリーズ 2026", "阪神jf", "阪神ジュベナイルフィリーズ 予想", "ジュベナイルフィリーズ", "阪神jf 過去", "競馬 阪神ジュベナイルフィリーズ", "阪神ジュベナイルフィリーズ 傾向", "予想"]}, {"title": "北朝鮮", "traffic": 2000, "related": ["25式高速滑空弾"]}, {"title": "東武東 上線", "traffic": 5000, "related": []}, {"title": "俺 たち の 箱根 駅伝 視聴 率", "traffic": 5000, "related": ["箱根駅伝ドラマ", "俺たちの箱根駅伝", "堀家一希", "大泉洋"]}, {"title": "孫穎莎", "traffic": 2000, "related": []}, {"title": "芸備線", "traffic": 1000, "related": []}, {"title": "杉村 太蔵", "traffic": 2000, "related": []}, {"title": "大雨警報", "traffic": 200000, "related": ["低気圧", "明日の天気"]}, {"title": "荒木茜羽", "traffic": 2000, "related": []}, {"title": "航空機", "traffic": 2000, "related": []}, {"title": "薬屋 芦田 愛菜", "traffic": 20000, "related": ["芦田愛菜 薬屋のひとりごと", "ちいかわ こち亀", "ちい かわ こち亀", "こち亀 ちいかわ", "ちいかわ"]}, {"title": "キム ユジョン", "traffic": 5000, "related": ["キム・ユジョン"]}, {"title": "ルメール 乗り 替わり", "traffic": 5000, "related": []}, {"title": "イプスウィッチ 対 ニューカッスル", "traffic": 2000, "related": ["イプスウィッチ"]}, {"title": "青島太平洋マラソン", "traffic": 2000, "related": ["青島太平洋マラソン交通規制"]}, {"title": "カナダ", "traffic": 2000, "related": []}, {"title": "福袋 2027", "traffic": 5000, "related": []}, {"title": "松尾由美子", "traffic": 2000, "related": ["松尾由美子アナ"]}, {"title": "ソニックアイル", "traffic": 5000, "related": []}, {"title": "vポイント", "traffic": 2000, "related": []}, {"title": "中国の自動車産業", "traffic": 1000, "related": []}, {"title": "ana 不具合", "traffic": 2000, "related": ["全日本空輸", "ana 予約", "ana システム障害 今日"]}, {"title": "奈良マラソン 交通規制", "traffic": 2000, "related": ["奈良マラソン コース"]}, {"title": "みずほ銀行", "traffic": 1000, "related": []}, {"title": "パリsg 対 パリfc", "traffic": 2000, "related": ["psg 対 パリfc"]}, {"title": "再放送", "traffic": 2000, "related": []}, {"title": "明石家さんま", "traffic": 2000, "related": ["さんま"]}, {"title": "楽天 モバイル 株主 優待", "traffic": 2000, "related": ["楽天株主優待"]}, {"title": "佐々木朗希", "traffic": 2000, "related": ["佐々木朗希 結婚", "佐々木朗希 奥さん"]}, {"title": "オリックス・バファローズ", "traffic": 2000, "related": []}, {"title": "方面 隊", "traffic": 2000, "related": ["方面隊"]}, {"title": "飛鳥", "traffic": 1000, "related": ["nhk one"]}, {"title": "芳 根 京子 \\u0026 本田 響 矢", "traffic": 1000, "related": []}, {"title": "桑田真澄", "traffic": 2000, "related": []}, {"title": "付録", "traffic": 1000, "related": []}, {"title": "ジャイアント カンチレバー クレーン", "traffic": 1000, "related": ["ジャイアント・カンチレバークレーン"]}, {"title": "ブラジル", "traffic": 2000, "related": ["なでしこジャパン ワールドカップ", "女子サッカー ワールドカップ"]}, {"title": "伊藤高史", "traffic": 2000, "related": []}, {"title": "政田夢乃", "traffic": 500, "related": []}, {"title": "goty", "traffic": 1000, "related": []}, {"title": "ロバート", "traffic": 200, "related": []}, {"title": "málaga cf vs fc barcelona standings", "traffic": 1000, "related": ["klasemen málaga cf vs fc barcelona", "la liga"]}, {"title": "全国中学校駅伝大会", "traffic": 500, "related": ["全中駅伝 2026"]}, {"title": "ビル ゲイツ", "traffic": 2000, "related": ["ビル・ゲイツ"]}, {"title": "sc相模原", "traffic": 500, "related": ["fc大阪"]}, {"title": "永守重信", "traffic": 2000, "related": []}, {"title": "香港スプリント", "traffic": 1000, "related": []}, {"title": "杉本 幸基", "traffic": 2000, "related": []}, {"title": "伊達 みきお", "traffic": 1000, "related": ["博士ちゃん"]}, {"title": "小島健", "traffic": 200, "related": []}, {"title": "冠番組", "traffic": 2000, "related": ["特別番組"]}, {"title": "ボルシアmg 対 フランクフルト", "traffic": 1000, "related": []}, {"title": "グランプリ ファイナル 中国", "traffic": 500, "related": []}, {"title": "横浜市", "traffic": 500, "related": []}, {"title": "ウォロディミル・ゼレンスキー", "traffic": 200, "related": []}, {"title": "大山悠輔", "traffic": 500, "related": []}, {"title": "根尾昂", "traffic": 200, "related": []}, {"title": "ハラミちゃん", "traffic": 500, "related": []}, {"title": "日立3ツアーズ選手権", "traffic": 1000, "related": []}, {"title": "ジョブチューン", "traffic": 2000, "related": []}, {"title": "寄せ植え", "traffic": 500, "related": []}, {"title": "ラグビーリーグワン", "traffic": 1000, "related": []}, {"title": "花園近鉄ライナーズ", "traffic": 1000, "related": ["アキラ・イオアネ"]}, {"title": "カペラステークス", "traffic": 500, "related": []}, {"title": "並木彩華", "traffic": 2000, "related": ["山田孝之"]}, {"title": "米津 玄 師 薬屋 の ひとりごと", "traffic": 500, "related": []}, {"title": "劇場版 薬屋のひとりごと 亡妃の秘宝", "traffic": 10000, "related": ["薬屋のひとりごと 映画 ネタバレ", "見上愛 薬屋のひとりごと"]}, {"title": "広岡達朗", "traffic": 500, "related": []}, {"title": "湖北 地域 消防 本部", "traffic": 500, "related": []}, {"title": "man city vs chelsea f.c. standings", "traffic": 2000, "related": ["man city vs chelsea", "v", "chelsea", "epl"]}, {"title": "シャトレーゼ クリスマスケーキ", "traffic": 20000, "related": []}, {"title": "茨城県議会議員選挙", "traffic": 1000, "related": []}, {"title": "asml", "traffic": 200, "related": []}, {"title": "妙義山", "traffic": 200, "related": []}, {"title": "競輪", "traffic": 500, "related": []}], page = 1;
+const newsCache = {};
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function fetchViaProxy(url, timeoutMs = 30000) {
+  const attempts = PROXIES.map(async proxy => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const r = await fetch(proxy(url), {signal: ctrl.signal});
+      if (!r.ok) throw new Error(r.status);
+      return await r.text();
+    } finally { clearTimeout(timer); }
+  });
+  return Promise.any(attempts);
+}
+
+function parseTrends(pageText) {
+  const re = /\["([^"]+)",null,"JP",\[(\d+)\],(?:\[\d+\]|null),null,(\d+),null,(\d+),\[([^\]]*)\]/g;
+  const seen = new Set(); const out = []; let m;
+  while ((m = re.exec(pageText)) !== null) {
+    if (seen.has(m[1])) continue;
+    seen.add(m[1]);
+    const related = [...m[5].matchAll(/"([^"]+)"/g)].map(x => x[1]).filter(x => x !== m[1]);
+    out.push({title: m[1], traffic: Number(m[3]), related});
+  }
+  return out;
+}
+
+function renderPage() {
+  const totalPages = Math.ceil(items.length / PER_PAGE);
+  page = Math.min(page, totalPages);
+  const slice = items.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  document.getElementById('list').innerHTML = slice.map((it, i) => {
+    const rank = (page - 1) * PER_PAGE + i + 1;
+    const photo = 'https://tse1.mm.bing.net/th?q=' + encodeURIComponent(it.title) + '&w=160&h=160&c=7';
+    return `<div class="card${rank <= 3 ? ' top' : ''}"><div class="rank">${rank}</div>
+      <img class="photo" loading="lazy" src="${photo}" alt="" onerror="this.style.visibility='hidden'">
+      <div class="body">
+      <a class="kw" href="https://www.google.com/search?q=${encodeURIComponent(it.title)}" target="_blank">${esc(it.title)}</a>
+      <div class="traffic">搜尋量 ${it.traffic.toLocaleString()}+</div>
+      ${it.related.length ? `<div class="related">相關：${it.related.map(r =>
+        `<a href="https://www.google.com/search?q=${encodeURIComponent(r)}" target="_blank">${esc(r)}</a>`).join('、')}</div>` : ''}
+      <button class="newsbtn" onclick="toggleNews(this,'${esc(it.title).replace(/'/g, "\\'")}')">相關新聞</button>
+      <div class="newslist" style="display:none"></div>
+      </div></div>`;
+  }).join('');
+  document.getElementById('pager').innerHTML =
+    Array.from({length: totalPages}, (_, i) =>
+      `<button class="${i + 1 === page ? 'cur' : ''}" onclick="goPage(${i + 1})">${i + 1}</button>`).join('');
+  document.getElementById('status').style.display = 'none';
+  window.scrollTo({top: 0});
+}
+function goPage(p) { page = p; renderPage(); }
+
+async function toggleNews(btn, keyword) {
+  const box = btn.nextElementSibling;
+  if (box.style.display !== 'none') { box.style.display = 'none'; btn.textContent = '相關新聞'; return; }
+  box.style.display = 'block'; btn.textContent = '收合新聞';
+  if (newsCache[keyword]) { box.innerHTML = newsCache[keyword]; return; }
+  box.innerHTML = '<div class="news">載入新聞中...</div>';
+  try {
+    const rssUrl = 'https://www.bing.com/news/search?q=' + encodeURIComponent(keyword) + '&format=rss';
+    let text;
+    try { text = await fetchViaProxy(rssUrl); }
+    catch (e) { text = await fetchViaProxy(rssUrl); }
+    const doc = new DOMParser().parseFromString(text, 'text/xml');
+    const news = [...doc.querySelectorAll('item')].slice(0, 3).map(it => {
+      const title = it.querySelector('title')?.textContent || '';
+      const link = it.querySelector('link')?.textContent || '';
+      return `<a class="news" href="${esc(link)}" target="_blank">${esc(title)}</a>`;
+    }).join('');
+    newsCache[keyword] = news || '<div class="news">查無相關新聞</div>';
+  } catch (e) {
+    newsCache[keyword] = '<a class="news" href="https://news.google.com/search?q=' +
+      encodeURIComponent(keyword) + '&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" target="_blank">新聞載入失敗，點此到 Google News 查看「' +
+      esc(keyword) + '」相關新聞</a>';
+  }
+  box.innerHTML = newsCache[keyword];
+}
+
+async function load() {
+  const btn = document.getElementById('refresh');
+  btn.disabled = true; btn.textContent = '更新中...';
+  // 快取先行：先顯示上次榜單，背景抓新資料
+  renderPage();
+  const cached = localStorage.getItem('jp-trending-cache');
+  if (cached) {
+    try { items = JSON.parse(cached); renderPage(); } catch (e) {}
+  }
+  try {
+    const text = await fetchViaProxy(PAGE_URL + '&t=' + Date.now());
+    const parsed = parseTrends(text);
+    if (!parsed.length) throw new Error('parse failed');
+    items = parsed.slice(0, 100); page = 1;
+    localStorage.setItem('jp-trending-cache', JSON.stringify(items));
+    renderPage();
+    document.getElementById('updated').textContent =
+      '資料來源：Google Trends 日本熱搜 · 共 ' + items.length + ' 筆 · 更新時間 ' +
+      new Date().toLocaleString('zh-TW', {timeZone: 'Asia/Taipei', hour12: false});
+  } catch (e) {
+    if (!items.length) {
+      document.getElementById('status').style.display = 'block';
+      document.getElementById('status').textContent = '抓取失敗，請檢查網路後按重新整理。';
+    }
+  }
+  btn.disabled = false; btn.textContent = '重新整理';
+}
+document.getElementById('refresh').addEventListener('click', load);
+load();
+setInterval(load, 10 * 60 * 1000);
+</script></body></html>
